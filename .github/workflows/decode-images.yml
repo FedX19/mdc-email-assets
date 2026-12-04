@@ -1,0 +1,33 @@
+name: Decode email images
+on:
+  push:
+    paths:
+      - "encoded/**"
+      - ".github/workflows/decode-images.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode images and commit
+        run: |
+          set -euo pipefail
+          mkdir -p v4
+          for f in encoded/*.b64; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .b64)
+            base64 -d "$f" > "v4/$name"
+            echo "decoded $name $(wc -c < "v4/$name") bytes"
+          done
+          git config user.email "federowt@gmail.com"
+          git config user.name "Tim Federowicz"
+          git add v4
+          if git diff --cached --quiet; then
+            echo "No image changes to commit"
+            exit 0
+          fi
+          git commit -m "Add v4 email images"
+          git push
