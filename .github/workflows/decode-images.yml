@@ -22,9 +22,16 @@ jobs:
             base64 -d "$f" > "v4/$name"
             echo "decoded $name $(wc -c < "v4/$name") bytes"
           done
+          mkdir -p channel-cats
+          for f in encoded/channel-cats/*.b64; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .b64)
+            base64 -d "$f" > "channel-cats/$name"
+            echo "decoded channel-cats/$name $(wc -c < "channel-cats/$name") bytes"
+          done
           git config user.email "federowt@gmail.com"
           git config user.name "Tim Federowicz"
-          git add v4
+          git add v4 channel-cats
           if git diff --cached --quiet; then
             echo "No image changes to commit"
             exit 0
